@@ -83,7 +83,7 @@
    - env vars
    - `npm run migrate`
    - curl smoke test
-4. Set `WAIT_API_BASE_URL` in `Config/Base.xcconfig` to the Vercel host. It is empty, and the app reports "misconfigured" until it is set.
+4. Set `WAIT_API_BASE_URL` in `Config/Base.xcconfig` to the Vercel host. Done: it is `https:/$()/wait-eight.vercel.app`. If it is empty, the app reports "misconfigured".
 5. Revoke the old Twelve Data key, and delete `TWELVE_DATA_API_KEY` from your local `Secrets.xcconfig`.
 6. Known limitation: a quote batch that is partly rate-limited returns 200, with the deferred symbols in `missing` and no `Retry-After`. The client retries them on the next refresh.
 7. `npm audit` reports zod < 4.6.6 (GHSA-mrhx-c7xc-m3w5). Only env parsing uses zod. Upgrading is a major version bump.
@@ -6649,7 +6649,7 @@ extension MarketDataClient: DependencyKey {
 }
 ```
 
-- [ ] **Step 7: Point the app at the backend `(manual: user)` for the host** — SKIPPED (manual): host unknown until Task 21. Done without it: `WaitAPIBaseURL` in Info.plist, an empty `WAIT_API_BASE_URL =` default in `Base.xcconfig`, the local override line in `Secrets.example.xcconfig`. Still to do: set `WAIT_API_BASE_URL = https:/$()/<host>` in `Base.xcconfig`.
+- [x] **Step 7: Point the app at the backend `(manual: user)` for the host** — DONE: `WaitAPIBaseURL` in Info.plist, `WAIT_API_BASE_URL = https:/$()/wait-eight.vercel.app` in `Base.xcconfig`, and the local override line in `Secrets.example.xcconfig`. The deployment still needs a healthy `/health` (set the Vercel env vars, run `npm run migrate`).
 
 Ask the user for the production host from Task 21 Step 6, for example `wait-server.vercel.app`. Then run:
 ```bash
