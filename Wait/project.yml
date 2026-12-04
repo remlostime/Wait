@@ -42,6 +42,10 @@ targets:
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        # The ATS post-build script below edits the processed Info.plist in place. Xcode rejects declaring that file as
+        # both input and output of a script ("mutable output but no other virtual output node"), so the script can't
+        # be declared to the sandbox. Keep sandboxing off for this target instead.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
       configs:
         Debug:
           CODE_SIGN_ENTITLEMENTS: Wait/Wait.entitlements
@@ -49,12 +53,8 @@ targets:
           CODE_SIGN_ENTITLEMENTS: Wait/WaitRelease.entitlements
     postBuildScripts:
       - name: "ATS: allow local networking (Debug only)"
+        # No input/output files on purpose: see ENABLE_USER_SCRIPT_SANDBOXING above.
         basedOnDependencyAnalysis: false
-        # Declared so the script also works with user script sandboxing (it edits the processed Info.plist in place).
-        inputFiles:
-          - "$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)"
-        outputFiles:
-          - "$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)"
         script: |
           # Debug builds may talk to `npm run dev` on http://localhost:3000. Release builds never get this key.
           [ "${CONFIGURATION}" = "Debug" ] || exit 0
